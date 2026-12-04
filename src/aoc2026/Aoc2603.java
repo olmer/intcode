@@ -37,27 +37,27 @@ public class Aoc2603 extends AbstractAoc {
       for (int squareSize = 1; squareSize < in.length; squareSize++) {
         for (int i = 0; i < in.length; i++) {
           for (int j = 0; j < in[0].length(); j++) {
-            int ii = i;
-            int jj = j;
-            if (ii < 0 || ii >= in.length || jj < 0 || jj >= in[0].length() || in[ii].charAt(jj) != '#') {
+            int y = i;
+            int x = j;
+            if (y < 0 || y >= in.length || x < 0 || x >= in[0].length() || in[y].charAt(x) != '#') {
               continue;
             }
-            jj += squareSize;
-            ii += rotation;
-            if (ii < 0 || ii >= in.length || jj < 0 || jj >= in[0].length() || in[ii].charAt(jj) != '#') {
-              continue;
-            }
-
-            jj -= rotation;
-            ii += squareSize;
-            if (ii < 0 || ii >= in.length || jj < 0 || jj >= in[0].length() || in[ii].charAt(jj) != '#') {
+            x += squareSize;
+            y += rotation;
+            if (y < 0 || y >= in.length || x < 0 || x >= in[0].length() || in[y].charAt(x) != '#') {
               continue;
             }
 
+            x -= rotation;
+            y += squareSize;
+            if (y < 0 || y >= in.length || x < 0 || x >= in[0].length() || in[y].charAt(x) != '#') {
+              continue;
+            }
 
-            jj -= squareSize;
-            ii -= rotation;
-            if (ii < 0 || ii >= in.length || jj < 0 || jj >= in[0].length() || in[ii].charAt(jj) != '#') {
+
+            x -= squareSize;
+            y -= rotation;
+            if (y < 0 || y >= in.length || x < 0 || x >= in[0].length() || in[y].charAt(x) != '#') {
               continue;
             }
 
