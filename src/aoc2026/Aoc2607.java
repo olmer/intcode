@@ -1,11 +1,10 @@
 package aoc2026;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.Stack;
 import tools.Parse;
 
@@ -74,129 +73,87 @@ public class Aoc2607 extends AbstractAoc {
     return 0;
   }
 
-  static class Node {
-    enum Type {
-      AT,
-      BETWEEN,
-      BEAM,
-      FROM
+  static class Equation {
+    Map<String, Double> coefficients = new HashMap<>();
+    double x;
+    double y;
+
+    Equation(double x, double y) {
+      this.x = x;
+      this.y = y;
     }
 
-    String name;
-    Type type;
-    List<String> links = new ArrayList<>();
-    List<Node> children = new ArrayList<>();
-    List<Integer> coords = new ArrayList<>();
-
-    public Node(String n, Type t) {
-      name = n;
-      type = t;
+    Equation term(String name, double k) {
+      coefficients.merge(name, k, Double::sum);
+      return this;
     }
-
-    public Node(String n, Type t, List<Integer> c) {
-      name = n;
-      type = t;
-      coords = c;
-    }
-  }
-
-  Set<String> visited = new HashSet<>();
-
-  List<Integer> coords(String name, Map<String, List<Node>> map) {
-    if (!visited.add(name)) {
-      return List.of();
-    }
-    for (Node node : map.get(name)) {
-      if (node.type == Node.Type.AT) {
-        visited.remove(name);
-        return node.coords;
-      }
-
-      if (node.type == Node.Type.BETWEEN) {
-        List<Integer> coords1 = coords(node.links.get(0), map);
-        List<Integer> coords2 = coords(node.links.get(1), map);
-        if (coords1.isEmpty() || coords2.isEmpty()) continue;
-        List<Integer> res = List.of(
-            (coords1.get(0) + coords2.get(0)) / 2,
-            (coords1.get(1) + coords2.get(1)) / 2
-        );
-        node.type = Node.Type.AT;
-        node.coords = res;
-        visited.remove(name);
-        return res;
-      } else if (node.type == Node.Type.BEAM) {
-        List<Integer> coords1 = coords(node.links.get(0), map);
-        List<Integer> coords2 = coords(node.links.get(1), map);
-        if (coords1.isEmpty() || coords2.isEmpty()) continue;
-
-        List<Integer> res = List.of(
-            coords1.get(0) - (coords2.get(0) - coords1.get(0)),
-            coords1.get(1) - (coords2.get(1) + coords1.get(1))
-        );
-        node.type = Node.Type.AT;
-        node.coords = res;
-        visited.remove(name);
-        return res;
-      } else if (node.type == Node.Type.FROM) {
-        List<Integer> coords1 = coords(node.links.get(0), map);
-        if (coords1.isEmpty()) continue;
-        List<Integer> res = List.of(
-            coords1.get(0) + node.coords.get(0),
-            coords1.get(1) + node.coords.get(1)
-        );
-        node.type = Node.Type.AT;
-        node.coords = res;
-        visited.remove(name);
-        return res;
-      } else {
-        throw new RuntimeException("?");
-      }
-    }
-    return List.of();
   }
 
   long part2(String[] in) {
-    Map<String, List<Node>> map = new HashMap<>();
+    List<Equation> equations = new ArrayList<>();
+    Map<String, Integer> index = new HashMap<>();
     for (String s : in) {
       String[] ss = s.split(" ");
-      String nodeName = ss[0];
-      map.putIfAbsent(ss[0], new ArrayList<>());
       if (s.contains("is at")) {
-        map.get(nodeName).add(new Node(nodeName, Node.Type.AT, Parse.integers(s)));
+        List<Integer> c = Parse.integers(s);
+        equations.add(new Equation(c.get(0), c.get(1)).term(ss[0], 1));
       } else if (s.contains("is between")) {
-        Node n = new Node(nodeName, Node.Type.BETWEEN);
-        n.links.addAll(List.of(ss[3], ss[5]));
-        map.get(nodeName).add(n);
-
-        n = new Node(ss[3], Node.Type.BEAM);
-        n.links.addAll(List.of(ss[0], ss[5]));
-        map.putIfAbsent(ss[3], new ArrayList<>());
-        map.get(ss[3]).add(n);
-
-        n = new Node(ss[5], Node.Type.BEAM);
-        n.links.addAll(List.of(ss[0], ss[3]));
-        map.putIfAbsent(ss[5], new ArrayList<>());
-        map.get(ss[5]).add(n);
-
-        // key would be left, then middle and right
-        // second key is right, then middle and left
-        // so distance is diff between middle and another one but in the other direction from the middle
+        equations.add(new Equation(0, 0).term(ss[0], 2).term(ss[3], -1).term(ss[5], -1));
       } else {
-        int d1 = Integer.valueOf(ss[2].split(",")[0]);
-        int d2 = Integer.valueOf(ss[2].split(",")[1]);
-        Node n = new Node(nodeName, Node.Type.FROM, List.of(d1, d2));
-        n.links.add(ss[4]);
-        map.get(nodeName).add(n);
-
-        map.putIfAbsent(ss[4], new ArrayList<>());
-        n = new Node(ss[4], Node.Type.FROM, List.of(-1 * d1, -1 * d2));
-        n.links.add(nodeName);
-        map.get(ss[4]).add(n);
+        String[] d = ss[2].split(",");
+        equations.add(
+            new Equation(Integer.parseInt(d[0]), Integer.parseInt(d[1])).term(ss[0], 1).term(ss[4], -1));
       }
     }
-    String target = "X";
-    List<Integer> res = coords("X", map);
-    System.out.println(res);
+    for (Equation e : equations) {
+      for (String name : e.coefficients.keySet()) {
+        index.putIfAbsent(name, index.size());
+      }
+    }
+    int n = index.size();
+    int m = equations.size();
+    double[][] a = new double[m][n + 2];
+    for (int i = 0; i < m; i++) {
+      for (Map.Entry<String, Double> t : equations.get(i).coefficients.entrySet()) {
+        a[i][index.get(t.getKey())] = t.getValue();
+      }
+      a[i][n] = equations.get(i).x;
+      a[i][n + 1] = equations.get(i).y;
+    }
+    int[] pivotRow = new int[n];
+    Arrays.fill(pivotRow, -1);
+    int rank = 0;
+    for (int col = 0; col < n && rank < m; col++) {
+      int best = rank;
+      for (int r = rank + 1; r < m; r++) {
+        if (Math.abs(a[r][col]) > Math.abs(a[best][col])) best = r;
+      }
+      if (Math.abs(a[best][col]) < 1e-9) continue;
+      double[] tmp = a[rank];
+      a[rank] = a[best];
+      a[best] = tmp;
+      double pv = a[rank][col];
+      for (int c = col; c < n + 2; c++) a[rank][c] /= pv;
+      for (int r = 0; r < m; r++) {
+        if (r == rank || Math.abs(a[r][col]) < 1e-12) continue;
+        double f = a[r][col];
+        for (int c = col; c < n + 2; c++) a[r][c] -= f * a[rank][c];
+      }
+      pivotRow[col] = rank++;
+    }
+    int target = index.get("X");
+    int row = pivotRow[target];
+    if (row < 0) {
+      System.out.println("X is not determined");
+      return 0;
+    }
+    for (int c = 0; c < n; c++) {
+      if (c != target && Math.abs(a[row][c]) > 1e-6) {
+        System.out.println("X depends on a free point: " + c);
+        return 0;
+      }
+    }
+    System.out.println(List.of(Math.round(a[row][n]), Math.round(a[row][n + 1])));
     return 0;
   }
 
