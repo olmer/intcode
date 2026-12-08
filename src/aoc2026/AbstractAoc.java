@@ -16,8 +16,8 @@ public abstract class AbstractAoc {
   public void start() {
     try {
       test();
-      System.out.println(part1(getInput(false)));
-      System.out.println(part2(getInput(false)));
+      System.out.println("Part 1 live: " + part1(getInput(false)));
+      System.out.println("Part 2 live: " + part2(getInput(false)));
     } catch (Exception e) {
       e.printStackTrace();
     }
