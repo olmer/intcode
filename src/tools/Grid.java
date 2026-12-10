@@ -8,105 +8,105 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 public class Grid {
-  public static List<Character> getValidNeighbours(int x, int y, String[] data) {
+  public static List<Character> getValidNeighbours(int col, int row, String[] data) {
     List<Character> r = new ArrayList<>();
-    for (var coords : getValidNeighbourCoordinates(x, y, data)) {
+    for (var coords : getValidNeighbourCoordinates(col, row, data)) {
       r.add(data[coords.getValue()].charAt(coords.getKey()));
     }
     return r;
   }
 
-  public static List<Pair<Character, Pair<Integer, Integer>>> getValidNeighboursWithCoords(int x, int y, String[] data) {
-    return getValidNeighboursWithCoords(x, y, data, Direction.values());
+  public static List<Pair<Character, Pair<Integer, Integer>>> getValidNeighboursWithCoords(int col, int row, String[] data) {
+    return getValidNeighboursWithCoords(col, row, data, Direction.values());
   }
 
-  public static List<Pair<Character, Pair<Integer, Integer>>> getValidNeighboursWithCoords(int x, int y, String[] data, Direction... dirs) {
+  public static List<Pair<Character, Pair<Integer, Integer>>> getValidNeighboursWithCoords(int col, int row, String[] data, Direction... dirs) {
     List<Pair<Character, Pair<Integer, Integer>>> r = new ArrayList<>();
-    for (var coords : getValidNeighbourCoordinates(x, y, data, dirs)) {
+    for (var coords : getValidNeighbourCoordinates(col, row, data, dirs)) {
       r.add(new Pair<>(data[coords.getValue()].charAt(coords.getKey()), coords));
     }
     return r;
   }
 
-  public static Map<Direction, Pair<Character, Pair<Integer, Integer>>> getValidNeighboursWithCoordsMapped(int x, int y, String[] data, Direction... dirs) {
+  public static Map<Direction, Pair<Character, Pair<Integer, Integer>>> getValidNeighboursWithCoordsMapped(int col, int row, String[] data, Direction... dirs) {
     Map<Direction, Pair<Character, Pair<Integer, Integer>>> r = new HashMap<>();
-    for (var entry : getValidNeighbourCoordinatesMapped(x, y, data, dirs).entrySet()) {
+    for (var entry : getValidNeighbourCoordinatesMapped(col, row, data, dirs).entrySet()) {
       r.put(entry.getKey(), new Pair<>(data[entry.getValue().getValue()].charAt(entry.getValue().getKey()), entry.getValue()));
     }
     return r;
   }
 
-  private static List<Pair<Integer, Integer>> getValidNeighbourCoordinates(int x, int y, String[] data) {
-    return getValidNeighbourCoordinates(x, y, data, Direction.values());
+  private static List<Pair<Integer, Integer>> getValidNeighbourCoordinates(int col, int row, String[] data) {
+    return getValidNeighbourCoordinates(col, row, data, Direction.values());
   }
 
-  private static List<Pair<Integer, Integer>> getValidNeighbourCoordinates(int x, int y, String[] data, Direction... dirs) {
+  private static List<Pair<Integer, Integer>> getValidNeighbourCoordinates(int col, int row, String[] data, Direction... dirs) {
     List<Pair<Integer, Integer>> r = new ArrayList<>();
     for (Direction dir : dirs) {
-      int i = NEIGHBOURS.get(dir).getKey();
-      int j = NEIGHBOURS.get(dir).getValue();
-      int ii = x + i;
-      int jj = y + j;
-      if (i == 0 && j == 0 || ii < 0 || jj < 0 || ii >= data[0].length() || jj >= data.length) {
+      int dCol = NEIGHBOURS.get(dir).getKey();
+      int dRow = NEIGHBOURS.get(dir).getValue();
+      int newCol = col + dCol;
+      int newRow = row + dRow;
+      if (dCol == 0 && dRow == 0 || newCol < 0 || newRow < 0 || newCol >= data[0].length() || newRow >= data.length) {
         continue;
       }
-      r.add(new Pair<>(ii, jj));
+      r.add(new Pair<>(newCol, newRow));
     }
     return r;
   }
 
-  public static Map<Direction, Pair<Integer, Integer>> getValidNeighbourCoordinatesMapped(int x, int y, String[] data, Direction... dirs) {
+  public static Map<Direction, Pair<Integer, Integer>> getValidNeighbourCoordinatesMapped(int col, int row, String[] data, Direction... dirs) {
     Map<Direction, Pair<Integer, Integer>> r = new HashMap<>();
     if (dirs == null) return r;
     for (Direction dir : dirs) {
-      int i = NEIGHBOURS.get(dir).getKey();
-      int j = NEIGHBOURS.get(dir).getValue();
-      int ii = x + i;
-      int jj = y + j;
-      if (i == 0 && j == 0 || ii < 0 || jj < 0 || ii >= data[0].length() || jj >= data.length) {
+      int dCol = NEIGHBOURS.get(dir).getKey();
+      int dRow = NEIGHBOURS.get(dir).getValue();
+      int newCol = col + dCol;
+      int newRow = row + dRow;
+      if (dCol == 0 && dRow == 0 || newCol < 0 || newRow < 0 || newCol >= data[0].length() || newRow >= data.length) {
         continue;
       }
-      r.put(dir, new Pair<>(ii, jj));
+      r.put(dir, new Pair<>(newCol, newRow));
     }
     return r;
   }
 
-  public static Map<Direction, List<Pair<Character, Pair<Integer, Integer>>>> getBeams(int x, int y, String[] data, int fromIncl, int toExcl, Direction... dirs) {
+  public static Map<Direction, List<Pair<Character, Pair<Integer, Integer>>>> getBeams(int col, int row, String[] data, int fromIncl, int toExcl, Direction... dirs) {
     Map<Direction, List<Pair<Character, Pair<Integer, Integer>>>> r = new HashMap<>();
     for (Direction dir : dirs) {
-      r.put(dir, getBeam(x, y, data, fromIncl, toExcl, dir));
+      r.put(dir, getBeam(col, row, data, fromIncl, toExcl, dir));
     }
     return r;
   }
 
-  public static Map<Direction, List<Pair<Character, Pair<Integer, Integer>>>> getBeams(int x, int y, String[] data, int len, Direction... dirs) {
-    return getBeams(x, y, data, 0, len, dirs);
+  public static Map<Direction, List<Pair<Character, Pair<Integer, Integer>>>> getBeams(int col, int row, String[] data, int len, Direction... dirs) {
+    return getBeams(col, row, data, 0, len, dirs);
   }
 
-  public static List<Pair<Character, Pair<Integer, Integer>>> getBeam(int x, int y, String[] data, int fromIncl, int toExcl, Direction dir) {
+  public static List<Pair<Character, Pair<Integer, Integer>>> getBeam(int col, int row, String[] data, int fromIncl, int toExcl, Direction dir) {
     List<Pair<Character, Pair<Integer, Integer>>> r = new ArrayList<>();
-    int newx = x;
-    int newy = y;
+    int newCol = col;
+    int newRow = row;
     for (int i = 0; i < toExcl; i++) {
-      newx += NEIGHBOURS.get(dir).getKey();
-      newy += NEIGHBOURS.get(dir).getValue();
+      newCol += NEIGHBOURS.get(dir).getKey();
+      newRow += NEIGHBOURS.get(dir).getValue();
       if (i < fromIncl) {
         continue;
       }
-      if (newx < 0 || newy < 0 || newx >= data[0].length() || newy >= data.length) {
+      if (newCol < 0 || newRow < 0 || newCol >= data[0].length() || newRow >= data.length) {
         continue;
       }
-      r.add(new Pair<>(data[newy].charAt(newx), new Pair<>(newx, newy)));
+      r.add(new Pair<>(data[newRow].charAt(newCol), new Pair<>(newCol, newRow)));
     }
     return r;
   }
 
   public static List<Pair<Integer, Integer>> find(String[] data, char c) {
     List<Pair<Integer, Integer>> r = new ArrayList<>();
-    for (int i = 0; i < data.length; i++) {
-      for (int j = 0; j < data[i].length(); j++) {
-        if (data[i].charAt(j) == c) {
-          r.add(new Pair<>(j, i));
+    for (int row = 0; row < data.length; row++) {
+      for (int col = 0; col < data[row].length(); col++) {
+        if (data[row].charAt(col) == c) {
+          r.add(new Pair<>(col, row));
         }
       }
     }

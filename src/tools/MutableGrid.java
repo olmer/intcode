@@ -5,6 +5,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 public class MutableGrid {
@@ -20,18 +21,18 @@ public class MutableGrid {
 
   public Pair<Integer, Integer> move(Pair<Integer, Integer> coord, Direction dir) {
     var offset = NEIGHBOURS.get(dir);
-    int newx = coord.getKey() + offset.getKey();
-    int newy = coord.getValue() + offset.getValue();
-    if (newx < 0 || newy < 0 || newy >= data.length || newx >= data[newy].length) {
+    int newCol = coord.getKey() + offset.getKey();
+    int newRow = coord.getValue() + offset.getValue();
+    if (newCol < 0 || newRow < 0 || newRow >= data.length || newCol >= data[newRow].length) {
       return coord;
     }
-    if (NOT_WALKABLE.contains(data[newy][newx])) {
+    if (NOT_WALKABLE.contains(data[newRow][newCol])) {
       return coord;
     }
     char c = data[coord.getValue()][coord.getKey()];
     data[coord.getValue()][coord.getKey()] = EMPTY_TILE;
-    data[newy][newx] = c;
-    return new Pair<>(newx, newy);
+    data[newRow][newCol] = c;
+    return new Pair<>(newCol, newRow);
   }
 
   public List<Pair<Integer, Integer>> find(char c) {
@@ -47,37 +48,37 @@ public class MutableGrid {
     return r;
   }
 
-  public List<Character> getValidNeighbours(int x, int y) {
+  public List<Character> getValidNeighbours(int col, int row) {
     List<Character> r = new ArrayList<>();
-    for (var coords : getValidNeighbourCoordinates(x, y)) {
+    for (var coords : getValidNeighbourCoordinates(col, row)) {
       r.add(data[coords.getValue()][coords.getKey()]);
     }
     return r;
   }
 
-  public List<Pair<Character, Pair<Integer, Integer>>> getValidNeighboursWithCoords(int x, int y, Direction... dirs) {
+  public List<Pair<Character, Pair<Integer, Integer>>> getValidNeighboursWithCoords(int col, int row, Direction... dirs) {
     List<Pair<Character, Pair<Integer, Integer>>> r = new ArrayList<>();
-    for (var coords : getValidNeighbourCoordinates(x, y, dirs)) {
+    for (var coords : getValidNeighbourCoordinates(col, row, dirs)) {
       r.add(new Pair<>(data[coords.getValue()][coords.getKey()], coords));
     }
     return r;
   }
 
-  private List<Pair<Integer, Integer>> getValidNeighbourCoordinates(int x, int y) {
-    return getValidNeighbourCoordinates(x, y, Direction.values());
+  private List<Pair<Integer, Integer>> getValidNeighbourCoordinates(int col, int row) {
+    return getValidNeighbourCoordinates(col, row, Direction.values());
   }
 
-  private List<Pair<Integer, Integer>> getValidNeighbourCoordinates(int x, int y, Direction... dirs) {
+  private List<Pair<Integer, Integer>> getValidNeighbourCoordinates(int col, int row, Direction... dirs) {
     List<Pair<Integer, Integer>> r = new ArrayList<>();
     for (Direction dir : dirs) {
-      int i = NEIGHBOURS.get(dir).getKey();
-      int j = NEIGHBOURS.get(dir).getValue();
-      int ii = x + i;
-      int jj = y + j;
-      if (i == 0 && j == 0 || ii < 0 || jj < 0 || ii >= this.rows() || jj >= this.cols()) {
+      int dCol = NEIGHBOURS.get(dir).getKey();
+      int dRow = NEIGHBOURS.get(dir).getValue();
+      int newCol = col + dCol;
+      int newRow = row + dRow;
+      if (dCol == 0 && dRow == 0 || newCol < 0 || newRow < 0 || newCol >= this.cols() || newRow >= this.rows()) {
         continue;
       }
-      r.add(new Pair<>(ii, jj));
+      r.add(new Pair<>(newCol, newRow));
     }
     return r;
   }
@@ -114,15 +115,24 @@ public class MutableGrid {
   public int cols() {
     return data[0].length;
   }
+
   public int rows() {
     return data.length;
   }
-  public char get(int x, int y) {
-    return data[y][x];
+
+  public char get(int col, int row) {
+    return data[row][col];
   }
-  public void set(int x, int y, char c) {
-    data[y][x] = c;
+
+  public Optional<Character> getMaybe(int col, int row) {
+    if (col < 0 || col >= cols() || row < 0 || row >= rows()) return Optional.empty();
+    return Optional.of(get(col, row));
   }
+
+  public void set(int col, int row, char c) {
+    data[row][col] = c;
+  }
+
   public void set(Pair<Integer, Integer> coord, char c) {
     set(coord.getKey(), coord.getValue(), c);
   }
